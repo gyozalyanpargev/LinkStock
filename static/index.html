@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkStock · Заказы и остатки с маркетплейсов</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <img src="/static/favicon.svg" alt="" width="30" height="30">
+    <div>
+      <h1>LinkStock</h1>
+      <p class="muted">Каждый день забирает заказы и остатки и копит историю</p>
+    </div>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="btn-add">Подключить магазин</button>
+    <button type="button" class="btn" id="btn-theme">Тема</button>
+  </header>
+
+  <main id="welcome" class="welcome card" hidden>
+    <h2>Подключите магазин, и история начнёт копиться</h2>
+    <p>Wildberries хранит заказы только 90 дней. LinkStock забирает их каждую ночь и складывает на этом компьютере. Через год у вас будет полный сезон, а NextStock сможет его учесть.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="w-add">Подключить магазин WB</button>
+      <button type="button" class="btn" id="w-training">Посмотреть на учебном магазине</button>
+    </div>
+  </main>
+
+  <main id="work" class="work" hidden>
+    <section class="shops" id="shops" aria-label="Магазины"></section>
+
+    <section class="card history" aria-label="Накопленная история">
+      <div class="head">
+        <h2>Что накоплено</h2>
+        <p class="muted" id="saved"></p>
+      </div>
+      <div class="progress"><div class="bar" role="progressbar" aria-label="До полного сезона" aria-valuemin="0" aria-valuemax="365" id="season"><i id="season-fill"></i></div><span id="season-text"></span></div>
+      <div class="chart" id="chart"></div>
+    </section>
+
+    <section class="card send" aria-label="Передача в NextStock">
+      <h2>NextStock</h2>
+      <p id="push-text"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btn-push">Передать в NextStock</button>
+        <a class="btn" href="/api/excel" download>Скачать Excel</a>
+      </div>
+      <label class="check" id="auto-row"><input type="checkbox" id="auto"> Передавать самому после каждой ночной загрузки</label>
+    </section>
+
+    <section class="card journal" aria-label="Журнал">
+      <h2>Журнал</h2>
+      <ul id="events"></ul>
+    </section>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" class="btn btn-small" id="dialog-close" aria-label="Закрыть">✕</button>
+    </div>
+    <form id="shop-form">
+      <ol class="how">
+        <li>В кабинете продавца WB откройте «Интеграции по API» (раньше было «Доступ к API») и создайте <b>персональный</b> токен.</li>
+        <li>Отметьте категории <b>Статистика</b> и <b>Аналитика</b> и галочку <b>Только на чтение</b>.</li>
+        <li>Скопируйте его целиком и вставьте сюда.</li>
+      </ol>
+      <label class="field" id="name-row">Название магазина <input id="shop-name" maxlength="80" autocomplete="off" required></label>
+      <label class="field">Ключ <input id="shop-token" type="password" autocomplete="off" spellcheck="false" required></label>
+      <div id="token-report" aria-live="polite"></div>
+      <p class="muted">Ключ хранится зашифрованным на этом компьютере и отправляется только в WB. Никому его не пересылайте.</p>
+      <div class="actions end"><button class="btn btn-primary" id="shop-save">Подключить</button></div>
+    </form>
+    <div id="push-box">
+      <div id="push-report" aria-live="polite"></div>
+      <div class="actions end"><button type="button" class="btn btn-primary" id="push-go" hidden>Передать</button></div>
+    </div>
+  </dialog>
+
+  <div class="tip" id="tip" hidden></div>
+  <div class="toasts" id="toasts" role="status"></div>
+</body>
+</html>

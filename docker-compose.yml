@@ -1,0 +1,40 @@
+# Дополнительный вариант запуска: docker compose up --build. Основной (без Docker) описан в README.md.
+name: linkstock
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: linkstock
+      POSTGRES_PASSWORD: linkstock
+      POSTGRES_DB: linkstock
+    ports:
+      # Только с этого компьютера. 5435, чтобы не мешать уже установленному PostgreSQL.
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkstock -d linkstock"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://linkstock:linkstock@db:5432/linkstock
+      LINKSTOCK_KEY_FILE: /secret/secret.key
+      NEXTSTOCK_URL: http://host.docker.internal:8086
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["secret:/secret"]
+    ports:
+      - "127.0.0.1:8087:8087"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  secret:
+  pgdata:
