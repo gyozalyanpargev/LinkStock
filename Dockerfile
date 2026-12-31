@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY static ./static
-RUN useradd --create-home linkstock
+RUN useradd --create-home linkstock && install -d -o linkstock /secret
 USER linkstock
 
 EXPOSE 8087
